@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="Aurelia.API/Aurelia.API.csproj" />
+  <Project Path="Aurelia.Application/Aurelia.Application.csproj" />
+  <Project Path="Aurelia.Domain/Aurelia.Domain.csproj" />
+  <Project Path="Aurelia.Infrastructure/Aurelia.Infrastructure.csproj" />
+</Solution>

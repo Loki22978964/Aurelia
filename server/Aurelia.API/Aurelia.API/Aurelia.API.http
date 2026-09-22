@@ -1,0 +1,6 @@
+@Aurelia.API_HostAddress = http://localhost:5097
+
+GET {{Aurelia.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
