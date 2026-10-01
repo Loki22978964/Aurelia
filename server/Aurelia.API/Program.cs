@@ -3,6 +3,8 @@ using DotNetEnv;
 using Microsoft.EntityFrameworkCore;
 using FluentValidation;
 using Aurelia.Application.Validators;
+using Aurelia.Application.Interfaces;
+using Aurelia.Infrastructure.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -31,6 +33,8 @@ builder.Services.AddValidatorsFromAssemblyContaining<CreateMasterRequestValidato
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+
+builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 
 var app = builder.Build();
 
