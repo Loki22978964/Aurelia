@@ -1,10 +1,12 @@
-using Aurelia.Infrastructure.Persistence;
-using DotNetEnv;
-using Microsoft.EntityFrameworkCore;
-using FluentValidation;
-using Aurelia.Application.Validators;
 using Aurelia.Application.Interfaces;
+using Aurelia.Application.Services;
+using Aurelia.Application.Validators;
+using Aurelia.Infrastructure.Authentication;
+using Aurelia.Infrastructure.Persistence;
 using Aurelia.Infrastructure.Repositories;
+using DotNetEnv;
+using FluentValidation;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -26,6 +28,10 @@ var connectionString = $"Host={dbHost};Port={dbPort};Database={dbName};Username=
 
 AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", false);
 
+builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("Jwt"));
+
+builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("Jwt"));
+
 builder.Services.AddDbContext<AureliaDbContext>(options =>
     options.UseNpgsql(connectionString));
 
@@ -34,7 +40,14 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
+builder.Services.AddSingleton(TimeProvider.System);
+
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IPasswordHasher, PasswordHasher>();
+builder.Services.AddScoped<IJwtService, JwtService>();
+
+builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("Jwt")); ;
 
 var app = builder.Build();
 

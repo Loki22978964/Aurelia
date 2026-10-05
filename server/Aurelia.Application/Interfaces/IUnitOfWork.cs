@@ -6,5 +6,7 @@ public interface IUnitOfWork : IDisposable
     ICategoriesRepository Categories { get; }
     IServicesRepository Services { get; }
 
+    IUserRepository Users { get; }
+
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

@@ -1,6 +1,6 @@
 ﻿using Aurelia.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
-using System.Reflection;
+
 namespace Aurelia.Infrastructure.Persistence;
 
 public class AureliaDbContext : DbContext

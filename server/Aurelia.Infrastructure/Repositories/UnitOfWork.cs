@@ -14,6 +14,7 @@ public class UnitOfWork : IUnitOfWork
     private IMasterRepository? _masters;
     private IServicesRepository? _services;
     private ICategoriesRepository? _categories;
+    private IUserRepository? _users;
 
     public UnitOfWork(AureliaDbContext context)
     {
@@ -25,6 +26,8 @@ public class UnitOfWork : IUnitOfWork
     public ICategoriesRepository Categories => _categories ??= new CategoriesRepository(_context);
 
     public IServicesRepository Services => _services ??= new ServicesRepository(_context);
+    
+    public IUserRepository Users => _users ??= new UserRepository(_context);
 
     public async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
