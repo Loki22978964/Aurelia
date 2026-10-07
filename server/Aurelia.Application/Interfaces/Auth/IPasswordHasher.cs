@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Aurelia.Application.Interfaces;
+namespace Aurelia.Application.Interfaces.Auth;
 
 public interface IPasswordHasher
 {

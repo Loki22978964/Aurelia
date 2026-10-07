@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Aurelia.Application.Interfaces;
+namespace Aurelia.Application.Interfaces.Repositories;
 
 public interface IUserRepository : IRepository<User>
 {

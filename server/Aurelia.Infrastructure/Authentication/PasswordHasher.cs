@@ -1,4 +1,4 @@
-﻿using Aurelia.Application.Interfaces;
+﻿using Aurelia.Application.Interfaces.Auth;
 using BCrypt.Net;
 
 namespace Aurelia.Infrastructure.Authentication;

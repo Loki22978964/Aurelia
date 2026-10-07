@@ -1,7 +1,7 @@
 ﻿using Aurelia.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
-using Aurelia.Application.Interfaces;
 using System.Linq.Expressions;
+using Aurelia.Application.Interfaces.Repositories;
 
 namespace Aurelia.Infrastructure.Repositories;
 

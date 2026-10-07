@@ -1,4 +1,4 @@
-﻿using Aurelia.Application.Interfaces;
+﻿using Aurelia.Application.Interfaces.Repositories;
 using Aurelia.Domain.Entities;
 using Aurelia.Infrastructure.Persistence;
 using System;

@@ -1,38 +1,28 @@
 ﻿using Aurelia.Application.DTOs;
-using Aurelia.Application.Interfaces;
+using Aurelia.Application.Interfaces.Services;
 using Aurelia.Domain.Entities;
 using Aurelia.Infrastructure.Persistence;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Aurelia.API.Controllers;
 
 [ApiController]
+[Authorize(Roles = "Admin")]
 [Route("api/admin/services")]
 public class AdminServicesController : ControllerBase
 {
-    private readonly IUnitOfWork _unitOfWork;
+    private readonly IAdminServicesService _adminServices;
 
-    public AdminServicesController(IUnitOfWork unitOfWork)
+    public AdminServicesController(IAdminServicesService adminServices)
     {
-        _unitOfWork = unitOfWork;
+        _adminServices = adminServices;
     }
 
     [HttpPost]
     public async Task<IActionResult> CreateService([FromBody] CreateServiceRequest request)
     {
-        var service = new Service
-        {
-            Id = Guid.NewGuid(),
-            Name = request.Name,
-            CategoryId = request.CategoryId,
-            Description = request.Description,
-            DurationMinutes = request.DurationMinutes,
-            Price = request.Price,
-            IsActive = true
-        };
-
-        await _unitOfWork.Services.AddAsync(service);
-        await _unitOfWork.SaveChangesAsync();
+        await _adminServices.CreateServiceAsync(request);
 
         return Ok();
     }
@@ -40,31 +30,19 @@ public class AdminServicesController : ControllerBase
     [HttpPut("{id:guid}")]
     public async Task<IActionResult> UpdateService(Guid id, [FromBody] UpdateServiceRequest request)
     {
-        var service = await _unitOfWork.Services.GetByIdAsync(id);
+        var res = await _adminServices.UpdateServiceAsync(id, request);
 
-        if (service is null) return NotFound();
+        if (!res) return NotFound();
 
-        service.Name = request.Name;
-        service.Description = request.Description;
-        service.Price = request.Price;
-        service.CategoryId = request.CategoryId;
-        service.DurationMinutes = request.DurationMinutes;
-
-        await _unitOfWork.SaveChangesAsync();
-
-        return NoContent();
+        return Ok();
     }
 
     [HttpPatch("{id:guid}/toggle-status")]
     public async Task<IActionResult> ToggleStatus(Guid id)
     {
-        var service = await _unitOfWork.Services.GetByIdAsync(id);
+        var res = await _adminServices.ToggleServiceStatusAsync(id);
 
-        if (service is null) return NotFound();
-
-        service.IsActive = !service.IsActive;
-
-        await _unitOfWork.SaveChangesAsync();
+        if(!res) return NotFound();
 
         return NoContent();
     }
@@ -72,13 +50,10 @@ public class AdminServicesController : ControllerBase
     [HttpDelete("{id:guid}")]
     public async Task<IActionResult> DeleteService(Guid id)
     {
-        var service = await _unitOfWork.Services.GetByIdAsync(id);
+        var res = await _adminServices.DeleteServiceAsync(id);
 
-        if (service is null) return NotFound();
+        if (!res) return NotFound(); 
 
-        _unitOfWork.Services.Remove(service); 
-        await _unitOfWork.SaveChangesAsync();
-
-        return NoContent();
+        return Ok();
     }
 }

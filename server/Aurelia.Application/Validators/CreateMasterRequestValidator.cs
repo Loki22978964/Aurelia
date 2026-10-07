@@ -7,10 +7,8 @@ public class CreateMasterRequestValidator : AbstractValidator<CreateMasterReques
 {
     public CreateMasterRequestValidator()
     {
-        RuleFor(x => x.FullName)
-            .NotEmpty()
-            .MinimumLength(2)
-            .MaximumLength(150);
+        RuleFor(x => x.UserId)
+            .NotEmpty();
 
         RuleFor(x => x.Title)
             .NotEmpty()

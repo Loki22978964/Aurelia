@@ -1,38 +1,33 @@
 ﻿using Aurelia.Application.DTOs;
-using Aurelia.Application.Interfaces;
+using Aurelia.Application.Interfaces.Services;
 using Aurelia.Domain.Entities;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Diagnostics.Metrics;
 
 namespace Aurelia.API.Controllers;
 
 [ApiController]
+[Authorize(Roles = "Admin")]
 [Route("api/admin/masters")]
 public class AdminMastersController : ControllerBase
 {
-    private readonly IUnitOfWork _unitOfWork;
+    private readonly IAdminMastersService _adminMastersService;
 
-    public AdminMastersController(IUnitOfWork unitOfWork)
+    public AdminMastersController(IAdminMastersService adminMastersService)
     {
-        _unitOfWork = unitOfWork;
+        _adminMastersService = adminMastersService;
     }
-
+    
     [HttpPost]
     public async Task<IActionResult> CreateMaster([FromBody] CreateMasterRequest request)
     {
-        var newMaster = new Master
-        {
-            Id = Guid.NewGuid(),
-            FullName = request.FullName,
-            Title = request.Title,
-            IsActive = true,
-            MasterServices = request.ServiceIds.Select(id => new MasterService
-            {
-                ServiceId = id
-            }).ToList()
-        };
+        var res = await _adminMastersService.CreateMasterProfileAsync(request);
 
-        await _unitOfWork.Masters.AddAsync(newMaster);
-        await _unitOfWork.SaveChangesAsync();
+        if (!string.IsNullOrEmpty(res))
+        {
+            return BadRequest(new { message = res });
+        }
 
         return Ok();
     }
@@ -40,24 +35,11 @@ public class AdminMastersController : ControllerBase
     [HttpPut("{id:guid}")]
     public async Task<IActionResult> UpdateMaster(Guid id, [FromBody] UpdateMasterRequest request)
     {
-        var master = await _unitOfWork.Masters.GetByIdWithServicesAsync(id);
+        var res = await _adminMastersService.UpdateMasterAsync(id, request);
 
-        if (master is null)
+        if (!res)
         {
-            return NotFound();
-        }
-
-        master.FullName = request.FullName;
-        master.Title = request.Title;
-
-        master.MasterServices.Clear();
-
-        foreach (var serviceId in request.ServiceIds)
-        {
-            master.MasterServices.Add(new MasterService { ServiceId = serviceId });
-        }
-
-        await _unitOfWork.SaveChangesAsync();
+            return NotFound(res);        }
 
         return Ok();
     }
@@ -65,16 +47,9 @@ public class AdminMastersController : ControllerBase
     [HttpPatch("{id:guid}/toggle-status")]
     public async Task<IActionResult> ToggleStatus(Guid id)
     {
-        var master = await _unitOfWork.Masters.GetByIdAsync(id);
+        var res = await _adminMastersService.ToggleMasterStatusAsync(id);
 
-        if (master is null)
-        {
-            return NotFound();
-        }
-
-        master.IsActive = !master.IsActive;
-
-        await _unitOfWork.SaveChangesAsync();
+        if (!res) return NotFound();
 
         return Ok();
     }
@@ -82,16 +57,9 @@ public class AdminMastersController : ControllerBase
     [HttpDelete("{id:guid}")]
     public async Task<IActionResult> DeleteMaster(Guid id)
     {
-        var master = await _unitOfWork.Masters.GetByIdWithServicesAsync(id);
+        var res = await _adminMastersService.DeleteMasterAsync(id);
 
-        if (master is null)
-        {
-            return NotFound();
-        }
-
-        _unitOfWork.Masters.Remove(master);
-
-        await _unitOfWork.SaveChangesAsync();
+        if(!res) return NotFound();
 
         return NoContent();
     }

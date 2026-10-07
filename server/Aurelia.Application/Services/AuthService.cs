@@ -1,5 +1,7 @@
 ﻿using Aurelia.Application.DTOs;
-using Aurelia.Application.Interfaces;
+using Aurelia.Application.Interfaces.Auth;
+using Aurelia.Application.Interfaces.Repositories;
+using Aurelia.Application.Interfaces.Services;
 using Aurelia.Domain.Entities;
 using Aurelia.Domain.Enums;
 using System;

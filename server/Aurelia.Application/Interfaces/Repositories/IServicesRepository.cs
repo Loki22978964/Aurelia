@@ -1,6 +1,6 @@
 ﻿using Aurelia.Domain.Entities;
 
-namespace Aurelia.Application.Interfaces;
+namespace Aurelia.Application.Interfaces.Repositories;
 
 public interface IServicesRepository : IRepository<Service>
 {

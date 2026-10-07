@@ -5,7 +5,7 @@ using System.Linq.Expressions;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Aurelia.Application.Interfaces;
+namespace Aurelia.Application.Interfaces.Repositories;
 
 public interface IRepository<T> where T : class
 {

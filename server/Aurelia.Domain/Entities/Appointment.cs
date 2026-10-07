@@ -16,6 +16,7 @@ public class Appointment
     public Master Master { get; set; } = null!;
 
     public DateTime DateTimeUtc {  get; set; }
+    public DateTime EndTimeUtc { get; set; }
     public decimal TotalPrice {  get; set; }
     public AppointmentStatus Status {  get; set; }
     public string? Notes { get; set; }

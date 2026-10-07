@@ -34,6 +34,9 @@ namespace Aurelia.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("DateTimeUtc")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<DateTime>("EndTimeUtc")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<Guid>("MasterId")
                         .HasColumnType("uuid");
 
@@ -73,11 +76,6 @@ namespace Aurelia.Infrastructure.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
-                    b.Property<string>("FullName")
-                        .IsRequired()
-                        .HasMaxLength(150)
-                        .HasColumnType("character varying(150)");
-
                     b.Property<bool>("IsActive")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("boolean")
@@ -88,7 +86,13 @@ namespace Aurelia.Infrastructure.Persistence.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("UserId")
+                        .IsUnique();
 
                     b.ToTable("Masters");
                 });
@@ -231,6 +235,17 @@ namespace Aurelia.Infrastructure.Persistence.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("Aurelia.Domain.Entities.Master", b =>
+                {
+                    b.HasOne("Aurelia.Domain.Entities.User", "User")
+                        .WithOne("MasterProfile")
+                        .HasForeignKey("Aurelia.Domain.Entities.Master", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("Aurelia.Domain.Entities.MasterService", b =>
                 {
                     b.HasOne("Aurelia.Domain.Entities.Master", "Master")
@@ -279,6 +294,8 @@ namespace Aurelia.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("Aurelia.Domain.Entities.User", b =>
                 {
                     b.Navigation("Appointments");
+
+                    b.Navigation("MasterProfile");
                 });
 #pragma warning restore 612, 618
         }

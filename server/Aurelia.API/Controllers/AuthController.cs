@@ -1,5 +1,5 @@
 ﻿using Aurelia.Application.DTOs;
-using Aurelia.Application.Interfaces;
+using Aurelia.Application.Interfaces.Services;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 

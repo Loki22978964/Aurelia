@@ -15,15 +15,18 @@ public class MasterConfiguration : IEntityTypeConfiguration<Master>
     {
         builder.HasKey(m => m.Id);
 
-        builder.Property(m => m.FullName)
-            .HasMaxLength(150)
-            .IsRequired();
-
         builder.Property(m => m.Title)
             .HasMaxLength(100)
             .IsRequired();
 
         builder.Property(m => m.IsActive)
             .HasDefaultValue(true);
+
+        builder.HasOne(m => m.User)
+            .WithOne(u => u.MasterProfile)
+            .HasForeignKey<Master>(m => m.UserId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.HasIndex(m => m.UserId).IsUnique();
     }
 }

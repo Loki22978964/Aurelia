@@ -1,4 +1,4 @@
-﻿using Aurelia.Application.Interfaces;
+﻿using Aurelia.Application.Interfaces.Repositories;
 using Aurelia.Infrastructure.Persistence;
 using System;
 using System.Collections.Generic;
@@ -15,6 +15,7 @@ public class UnitOfWork : IUnitOfWork
     private IServicesRepository? _services;
     private ICategoriesRepository? _categories;
     private IUserRepository? _users;
+    private IAppointmentRepository? _appointments;
 
     public UnitOfWork(AureliaDbContext context)
     {
@@ -28,6 +29,8 @@ public class UnitOfWork : IUnitOfWork
     public IServicesRepository Services => _services ??= new ServicesRepository(_context);
     
     public IUserRepository Users => _users ??= new UserRepository(_context);
+
+    public IAppointmentRepository Appointments => _appointments ??= new AppointmentRepository(_context);
 
     public async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {

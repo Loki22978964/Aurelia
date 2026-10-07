@@ -1,5 +1,5 @@
 ﻿using Aurelia.Application.DTOs;
-using Aurelia.Application.Interfaces;
+using Aurelia.Application.Interfaces.Services;
 using Aurelia.Infrastructure.Persistence;
 using Aurelia.Infrastructure.Repositories;
 using Microsoft.AspNetCore.Mvc;
@@ -10,27 +10,17 @@ namespace Aurelia.API.Controllers;
 [Route("api/[controller]")]
 public class MastersController : ControllerBase
 {
-    private readonly IUnitOfWork _unitOfWork;
+    private readonly IMastersService _mastersService;
 
-    public MastersController(IUnitOfWork unitOfWork)
+    public MastersController(IMastersService mastersService)
     {
-        _unitOfWork = unitOfWork;
+        _mastersService = mastersService;
     }
 
     [HttpGet]
     public async Task<ActionResult<IEnumerable<MasterResponseDto>>> GetAllActiveMasters()
     {
-        var masters = await _unitOfWork.Masters.GetActiveMastersWithServicesAsync();
-
-        var result = masters.Select(m => new MasterResponseDto
-        {
-            Id = m.Id,
-            FullName = m.FullName,
-            Title = m.Title,
-            IsActive = m.IsActive,
-
-            Services = m.MasterServices.Select(ms => ms.Service.Name).ToList()
-        });
+        var result = await _mastersService.GetAllActiveMastersAsync();
 
         return Ok(result);
     }
@@ -38,15 +28,7 @@ public class MastersController : ControllerBase
     [HttpGet("by-service/{serviceId:guid}")]
     public async Task<ActionResult<IEnumerable<MasterBriefResponseDto>>> GetMastersByService(Guid serviceId)
     {
-        var masters = await _unitOfWork.Masters.GetActiveMastersByServiceAsync(serviceId);
-
-        var result = masters.Select(m => new MasterBriefResponseDto
-        {
-            Id = m.Id,
-            FullName = m.FullName,
-            Title = m.Title,
-            IsActive = m.IsActive
-        });
+        var result = await _mastersService.GetMastersByServiceAsync(serviceId);
 
         return Ok(result);
     }

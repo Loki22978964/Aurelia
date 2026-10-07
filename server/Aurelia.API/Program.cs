@@ -1,4 +1,6 @@
-using Aurelia.Application.Interfaces;
+using Aurelia.Application.Interfaces.Auth;
+using Aurelia.Application.Interfaces.Repositories;
+using Aurelia.Application.Interfaces.Services;
 using Aurelia.Application.Services;
 using Aurelia.Application.Validators;
 using Aurelia.Infrastructure.Authentication;
@@ -6,14 +8,20 @@ using Aurelia.Infrastructure.Persistence;
 using Aurelia.Infrastructure.Repositories;
 using DotNetEnv;
 using FluentValidation;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi.Models;
+using System.Text;
+using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 
 var rootPath = Path.Combine(builder.Environment.ContentRootPath, "..", "..");
 var envPath = Path.Combine(rootPath, ".env");
 
-if (File.Exists(envPath))
+if (File
+    .Exists(envPath))
 {
     Env.Load(envPath);
 }
@@ -28,9 +36,32 @@ var connectionString = $"Host={dbHost};Port={dbPort};Database={dbName};Username=
 
 AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", false);
 
-builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("Jwt"));
+builder.Services.AddControllers()
+    .AddJsonOptions(options =>
+    {
+        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+    });
 
 builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("Jwt"));
+
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        var jwtOptions = builder.Configuration.GetSection("Jwt").Get<JwtOptions>();
+
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+            ValidIssuer = jwtOptions!.Issuer,
+            ValidAudience = jwtOptions.Audience,
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtOptions.SecretKey))
+        };
+    });
+
+builder.Services.AddAuthorization();
 
 builder.Services.AddDbContext<AureliaDbContext>(options =>
     options.UseNpgsql(connectionString));
@@ -38,16 +69,44 @@ builder.Services.AddDbContext<AureliaDbContext>(options =>
 builder.Services.AddValidatorsFromAssemblyContaining<CreateMasterRequestValidator>();
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    {
+        Description = "Введіть JWT токен сюди. Наприклад: 'eyJhbGci...'",
+        Name = "Authorization",
+        In = ParameterLocation.Header,
+        Type = SecuritySchemeType.Http,
+        Scheme = "Bearer"
+    });
+
+    options.AddSecurityRequirement(new OpenApiSecurityRequirement
+    {
+        {
+            new OpenApiSecurityScheme
+            {
+                Reference = new OpenApiReference
+                {
+                    Type = ReferenceType.SecurityScheme,
+                    Id = "Bearer"
+                }
+            },
+            new string[] {}
+        }
+    });
+});
 
 builder.Services.AddSingleton(TimeProvider.System);
 
+builder.Services.AddScoped<IAdminMastersService, AdminMastersService>();
+builder.Services.AddScoped<IAdminServicesService, AdminServicesService>();
+builder.Services.AddScoped<IMastersService, MastersService>();
+builder.Services.AddScoped<ICategoriesService, CategoriesService>();
+builder.Services.AddScoped<IAppointmentService, AppointmentService>();
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IPasswordHasher, PasswordHasher>();
 builder.Services.AddScoped<IJwtService, JwtService>();
-
-builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("Jwt")); ;
 
 var app = builder.Build();
 
@@ -58,7 +117,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 
-app.Run();
+await app.RunAsync();

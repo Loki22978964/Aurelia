@@ -1,7 +1,7 @@
 ﻿using Aurelia.Domain.Entities.Records;
 using Aurelia.Domain.Enums;
 
-namespace Aurelia.Application.Interfaces;
+namespace Aurelia.Application.Interfaces.Services;
 
 public interface IJwtService
 {
