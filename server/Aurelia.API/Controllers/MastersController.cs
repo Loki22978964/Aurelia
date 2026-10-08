@@ -3,6 +3,7 @@ using Aurelia.Application.Interfaces.Services;
 using Aurelia.Infrastructure.Persistence;
 using Aurelia.Infrastructure.Repositories;
 using Microsoft.AspNetCore.Mvc;
+using Superpower.Model;
 
 namespace Aurelia.API.Controllers;
 
@@ -31,5 +32,16 @@ public class MastersController : ControllerBase
         var result = await _mastersService.GetMastersByServiceAsync(serviceId);
 
         return Ok(result);
+    }
+
+    [HttpGet("{id:guid}/slots")]
+    public async Task<ActionResult<IEnumerable<TimeSlotDto>>> GetSlots(
+    Guid id, [FromQuery] Guid serviceId, [FromQuery] DateOnly date)
+    {
+        var res = await _mastersService.GetSlotsAsync(id, serviceId, date);
+
+        if (res is null) return NotFound();
+
+        return Ok(res);
     }
 }

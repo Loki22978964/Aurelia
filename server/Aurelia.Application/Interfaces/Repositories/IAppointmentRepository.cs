@@ -13,4 +13,5 @@ public interface IAppointmentRepository : IRepository<Appointment>
     Task<IEnumerable<Appointment>> GetAllWithDetailsAsync();
     Task<IEnumerable<Appointment>> GetByMasterIdWithDetailsAsync(Guid masterId);
     Task<IEnumerable<Appointment>> GetByUserIdWithDetailsAsync(Guid userIdId);
+    Task<IReadOnlyList<Appointment>> GetActiveByMasterInRangeAsync(Guid masterId, DateTime fromUtc, DateTime toUtc);
 }

@@ -1,5 +1,6 @@
 ﻿using Aurelia.Application.Interfaces.Repositories;
 using Aurelia.Domain.Entities;
+using Aurelia.Domain.Enums;
 using Aurelia.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
@@ -9,6 +10,16 @@ internal class AppointmentRepository : Repository<Appointment>, IAppointmentRepo
 {
     public AppointmentRepository(AureliaDbContext context) : base(context)
     {
+    }
+
+    public async Task<IReadOnlyList<Appointment>> GetActiveByMasterInRangeAsync(Guid masterId, DateTime fromUtc, DateTime toUtc)
+    {
+        return await _dbSet
+            .Where(a => a.MasterId == masterId
+                     && a.Status != AppointmentStatus.Cancelled
+                     && a.DateTimeUtc < toUtc
+                     && a.EndTimeUtc > fromUtc)
+            .ToListAsync();
     }
 
     public async Task<IEnumerable<Appointment>> GetAllWithDetailsAsync()
