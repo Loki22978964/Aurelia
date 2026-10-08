@@ -12,23 +12,23 @@ public class RegisterRequestValidator : AbstractValidator<RegisterRequest>
 {
     public RegisterRequestValidator()
     {
+        RuleFor(r => r.FullName)
+            .NotEmpty().WithMessage("Full name is required.")
+            .MaximumLength(180).WithMessage("Full name cannot exceed 180 characters.");
+
         RuleFor(r => r.Email)
-            .NotEmpty()
-            .EmailAddress();
-
-        RuleFor(r => r.Password)
-            .NotEmpty()
-            .MinimumLength(8);
-
-        RuleFor(r => r.ConfirmPassword)
-            .NotEmpty()
-            .Equal(r => r.Password);
+            .NotEmpty().WithMessage("Email is required.")
+            .EmailAddress().WithMessage("Please enter a valid email address.");
 
         RuleFor(r => r.Phone)
-            .NotEmpty();
+            .NotEmpty().WithMessage("Phone number is required.");
 
-        RuleFor(r => r.FullName)
-            .NotEmpty()
-            .MaximumLength(180);
+        RuleFor(r => r.Password)
+            .NotEmpty().WithMessage("Password is required.")
+            .MinimumLength(8).WithMessage("Password must be at least 8 characters long.");
+
+        RuleFor(r => r.ConfirmPassword)
+            .NotEmpty().WithMessage("Password confirmation is required.")
+            .Equal(r => r.Password).WithMessage("Passwords do not match.");
     }
 }

@@ -8,17 +8,18 @@ public class UpdateMasterRequestValidator : AbstractValidator<UpdateMasterReques
     public UpdateMasterRequestValidator()
     {
         RuleFor(x => x.FullName)
-            .NotEmpty()
-            .MinimumLength(2)
-            .MaximumLength(150);
+            .NotEmpty().WithMessage("Full name is required.")
+            .MinimumLength(2).WithMessage("Full name must be at least 2 characters long.")
+            .MaximumLength(150).WithMessage("Full name cannot exceed 150 characters.");
 
         RuleFor(x => x.Title)
-            .NotEmpty()
-            .MinimumLength(2)
-            .MaximumLength(100);
+            .NotEmpty().WithMessage("Job title is required.")
+            .MinimumLength(2).WithMessage("Job title must be at least 2 characters long.")
+            .MaximumLength(100).WithMessage("Job title cannot exceed 100 characters.");
 
         RuleFor(x => x.ServiceIds)
-            .NotNull()
-            .ForEach(id => id.NotEmpty());
+            .NotNull().WithMessage("Service list cannot be null.")
+            .Must(x => x != null && x.Any()).WithMessage("At least one service must be assigned.")
+            .ForEach(id => id.NotEmpty().WithMessage("Service ID contains an invalid value."));
     }
 }

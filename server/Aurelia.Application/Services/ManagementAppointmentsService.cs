@@ -43,7 +43,7 @@ public class ManagementAppointmentsService : IManagementAppointmentsService
             Id = a.Id,
             AppointmentDate = a.DateTimeUtc, 
             EndTimeUtc = a.EndTimeUtc,
-            Status = a.Status.ToString()
+            Status = a.Status.ToString(),
             ServiceId = a.ServiceId,
             Notes = a.Notes,
             ServiceName = a.Service.Name,

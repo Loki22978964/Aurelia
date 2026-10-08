@@ -12,14 +12,17 @@ public class CreateAppointmentRequestValidator : AbstractValidator<CreateAppoint
 {
     public CreateAppointmentRequestValidator()
     {
-        RuleFor(a => a.MasterId).NotEmpty();
-        RuleFor(a => a.ServiceId).NotEmpty();
+        RuleFor(a => a.MasterId)
+            .NotEmpty().WithMessage("The master ID is mandatory.");
+
+        RuleFor(a => a.ServiceId)
+            .NotEmpty().WithMessage("The service identifier is mandatory.");
 
         RuleFor(a => a.StartTimeUtc)
             .GreaterThan(DateTime.UtcNow.AddMinutes(15))
             .WithMessage("The booking time must be in the future.");
 
         RuleFor(a => a.Notes)
-            .MaximumLength(500);
+            .MaximumLength(500).WithMessage("The note cannot exceed 500 characters.");
     }
 }

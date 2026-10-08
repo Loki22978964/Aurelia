@@ -13,11 +13,11 @@ public class LoginRequestValidator : AbstractValidator<LoginRequest>
     public LoginRequestValidator()
     {
         RuleFor(l => l.Email)
-            .NotEmpty()
-            .EmailAddress();
+            .NotEmpty().WithMessage("Email is required.")
+            .EmailAddress().WithMessage("Enter a valid email address.");
 
         RuleFor(l => l.Password)
-            .NotEmpty()
-            .MinimumLength(8);
+            .NotEmpty().WithMessage("Password is required.")
+            .MinimumLength(8).WithMessage("The password must contain at least 8 characters.");
     }
 }

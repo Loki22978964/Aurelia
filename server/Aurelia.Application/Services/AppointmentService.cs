@@ -15,6 +15,8 @@ public class AppointmentService : IAppointmentService
 {
     private readonly IUnitOfWork _unitOfWork;
 
+    private static readonly TimeZoneInfo Tz = TimeZoneInfo.FindSystemTimeZoneById("Europe/Kyiv");
+
     public AppointmentService(IUnitOfWork unitOfWork)
     {
         _unitOfWork = unitOfWork;
@@ -23,7 +25,24 @@ public class AppointmentService : IAppointmentService
     public async Task<Guid?> CreateAppointmentAsync(CreateAppointmentRequest request, Guid userId)
     {
         var service = await _unitOfWork.Services.GetByIdAsync(request.ServiceId);
-        if (service is null) return null;
+        var master = await _unitOfWork.Masters.GetByIdWithServicesAsync(request.MasterId);
+
+        if (master is null || !master.IsActive || service is null || !service.IsActive)
+            return null;
+
+        if (!master.MasterServices.Any(ms => ms.ServiceId == request.ServiceId))
+            return null;
+
+        var startLocal = TimeZoneInfo.ConvertTimeFromUtc(request.StartTimeUtc, Tz);
+        var endLocal = startLocal.AddMinutes(service.DurationMinutes);
+
+        if (startLocal.DayOfWeek is DayOfWeek.Sunday or DayOfWeek.Saturday
+            || startLocal.TimeOfDay < new TimeSpan(9, 0, 0)
+            || startLocal.Date != endLocal.Date
+            || endLocal.TimeOfDay > new TimeSpan(18, 0, 0)
+            || startLocal.Minute % 30 != 0
+            || request.StartTimeUtc < DateTime.UtcNow)
+            return null;
 
         var endTimeUtc = request.StartTimeUtc.AddMinutes(service.DurationMinutes);
 

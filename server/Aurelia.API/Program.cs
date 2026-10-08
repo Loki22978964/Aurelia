@@ -8,6 +8,7 @@ using Aurelia.Infrastructure.Persistence;
 using Aurelia.Infrastructure.Repositories;
 using DotNetEnv;
 using FluentValidation;
+using FluentValidation.AspNetCore;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -66,6 +67,8 @@ builder.Services.AddAuthorization();
 builder.Services.AddDbContext<AureliaDbContext>(options =>
     options.UseNpgsql(connectionString));
 
+builder.Services.AddFluentValidationAutoValidation();
+
 builder.Services.AddValidatorsFromAssemblyContaining<CreateMasterRequestValidator>();
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
@@ -108,6 +111,15 @@ builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IPasswordHasher, PasswordHasher>();
 builder.Services.AddScoped<IJwtService, JwtService>();
 builder.Services.AddScoped<IClientAppointmentsService, ClientAppointmentsService>();
+builder.Services.AddScoped<IManagementAppointmentsService, ManagementAppointmentsService>();
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("front", policy => policy
+        .WithOrigins("http://localhost:5173")   // адреса вашого React (Vite). Для CRA це 3000
+        .AllowAnyHeader()
+        .AllowAnyMethod());
+});
 
 var app = builder.Build();
 
@@ -118,6 +130,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseCors("front");
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();

@@ -10,7 +10,6 @@ public class MasterRepository : Repository<Master>, IMasterRepository
     {
     }
 
-    // 1. Залишили лише один правильний метод із включенням User (для імені) та Services (для списку послуг)
     public async Task<IReadOnlyList<Master>> GetActiveMastersWithServicesAsync(CancellationToken cancellationToken = default)
     {
         return await _dbSet
@@ -21,7 +20,6 @@ public class MasterRepository : Repository<Master>, IMasterRepository
             .ToListAsync(cancellationToken);
     }
 
-    // 2. ДОДАНО ПРОПУЩЕНИЙ МЕТОД: Пошук майстрів за конкретною послугою + Include(m => m.User)
     public async Task<IReadOnlyList<Master>> GetActiveMastersByServiceAsync(Guid serviceId, CancellationToken cancellationToken = default)
     {
         return await _dbSet

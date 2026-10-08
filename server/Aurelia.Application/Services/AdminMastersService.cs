@@ -24,6 +24,9 @@ public class AdminMastersService : IAdminMastersService
         if (user is null)
             return "User not found";
 
+        if (user.Role == Domain.Enums.UserRole.Admin)
+            return "Admin cannot be assigned as a master.";
+
         var alreadyMaster = await _unitOfWork.Masters.ExistsByUserIdAsync(request.UserId);
         if (alreadyMaster)
             return "This user is already a master.";
@@ -38,6 +41,8 @@ public class AdminMastersService : IAdminMastersService
             .Select(id => new MasterService { ServiceId = id })
             .ToList()
         };
+
+        user.Role = Domain.Enums.UserRole.Master;
 
         await _unitOfWork.Masters.AddAsync(newMaster);
         await _unitOfWork.SaveChangesAsync();
