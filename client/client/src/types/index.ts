@@ -56,19 +56,12 @@ export interface MasterDto extends MasterBriefDto {
   services: string[];
 }
 
-export interface AppointmentResponseDto {
+export interface MasterResponseDto {
   id: string;
-  appointmentDate: string;
-  endTimeUtc: string;
-  status: AppointmentStatus;
-  notes?: string;
-  serviceId: string;
-  serviceName: string;
-  clientId: string;
-  clientName: string;
-  masterId: string;
-  masterName: string;
-  price: number;
+  fullName: string;
+  title: string;
+  isActive: boolean;
+  services: string[];
 }
 
 export interface CreateAppointmentRequest {
@@ -83,4 +76,85 @@ export interface CategoryWithServicesDto {
   name: string;
   description: string;
   services: ServiceDto[];
+}
+
+export interface LoginRequestDto {
+  email: string;
+  password: string;
+}
+
+export interface RegisterRequest {
+  email: string;
+  password: string;
+  confirmPassword: string;
+  fullName: string;
+  phone: string;
+}
+
+export interface UserDto {
+  id: string;
+  fullName: string;
+  email: string;
+  phone: string;
+  role: string;
+}
+
+export interface AuthResponse {
+  token: string;
+  expiration: string;
+  userId: string;
+  email: string;
+  role: string;
+}
+
+export interface AppointmentResponseDto {
+  id: string;
+  appointmentDate: string; // UTC, ISO
+  endTimeUtc: string;
+  status: string;
+  notes?: string | null;
+  serviceId: string;
+  serviceName: string;
+  clientId: string;
+  clientName: string;
+  masterId: string;
+  masterName: string;
+  price: number;
+}
+
+export interface BookingWizardProps{
+  initialServiceId?: string,
+  isOpen: boolean,
+  onClose: () => void
+}
+
+export interface ClientInfo {
+  fullName: string;
+  phone: string;
+  email: string;
+  comment?: string;
+}
+
+export interface Step1ServiceProps {
+  selectedServiceId?: string;
+  onSelectService: (serviceId: string) => void;
+}
+
+export interface Step2MasterProps {
+  selectedServiceId?: string;
+  selectedMasterId?: string;
+  onSelectMaster: (masterId: string) => void;
+}
+
+export interface TimeSlotDto {
+  startTimeUtc: string;
+  endTimeUtc: string;
+  isAvailable: boolean;
+}
+
+export interface Step3DateTimeProps {
+  selectedMasterId?: string;
+  selectedServiceId?: string; 
+  selectedDateTime?: string;
+  onSelectDateTime: (dateTimeUtc: string) => void;
 }

@@ -43,15 +43,14 @@ internal class AppointmentRepository : Repository<Appointment>, IAppointmentRepo
             .ToListAsync();
     }
 
-    public async Task<IEnumerable<Appointment>> GetByUserIdWithDetailsAsync(Guid userIdId)
+    public async Task<IEnumerable<Appointment>> GetByUserIdWithDetailsAsync(Guid userId)
     {
         return await _dbSet
-            .Where(a => a.UserId == userIdId)
-            .Include(a => a.MasterId)
+            .Where(a => a.UserId == userId)
             .Include(a => a.Service)
             .Include(a => a.User)
             .Include(a => a.Master)
-            .ThenInclude(a => a.User)
+                .ThenInclude(m => m.User)
             .ToListAsync();
     }
 

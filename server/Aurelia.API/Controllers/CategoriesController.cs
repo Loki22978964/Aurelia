@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Aurelia.API.Controllers;
 
 [ApiController]
-[Route("api/[controller]")]
+[Route("api/categories")]
 public class CategoriesController : ControllerBase
 {
     private readonly ICategoriesService _categoriesService;

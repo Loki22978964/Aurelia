@@ -1,5 +1,8 @@
+import { AboutSection } from '@/components/AboutSection';
+import { Footer } from '@/components/Footer';
 import { Header } from '@/components/Header';
 import { HeroSection } from '@/components/HeroSection'
+import { MastersSection } from '@/components/MastersSection';
 import { ServicesSection } from '@/components/ServicesSection';
 
 export const HomePage = () => {
@@ -8,6 +11,9 @@ export const HomePage = () => {
       <Header />
         <HeroSection />
         <ServicesSection />
+        <MastersSection />
+        <AboutSection />
+        <Footer />
     </div>
   );
 };

@@ -8,7 +8,7 @@ using Superpower.Model;
 namespace Aurelia.API.Controllers;
 
 [ApiController]
-[Route("api/[controller]")]
+[Route("api/masters")]
 public class MastersController : ControllerBase
 {
     private readonly IMastersService _mastersService;

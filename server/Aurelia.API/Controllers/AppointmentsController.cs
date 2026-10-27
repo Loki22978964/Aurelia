@@ -8,14 +8,14 @@ using System.Security.Claims;
 namespace Aurelia.API.Controllers;
 
 [ApiController]
-[Route("api/[controller]")]
+[Route("api/appointments")]
 [Authorize]
-public class AppointmentController : ControllerBase
+public class AppointmentsController : ControllerBase
 {
     private readonly IAppointmentService _appointmentService;
     private readonly IClientAppointmentsService _clientAppointmentsService;
 
-    public AppointmentController(IAppointmentService appointmentService, IClientAppointmentsService clientAppointmentsService)
+    public AppointmentsController(IAppointmentService appointmentService, IClientAppointmentsService clientAppointmentsService)
     {
         _appointmentService = appointmentService;
         _clientAppointmentsService = clientAppointmentsService;

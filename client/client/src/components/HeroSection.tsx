@@ -3,7 +3,7 @@ import { Calendar, Coffee, MapPin, Sparkles, Star } from "lucide-react";
 export const HeroSection = () => {
   return (
     <div className="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-[120px] pb-[80px] text-center z-10 flex flex-col items-center">
-      <div className="inline-flex items-center gap-2 px-4 py-1.5  rounded-full bg-[#1A1612]/60 border border-[#C5A880]/30 backdrop-blur-sm">
+      <div className="inline-flex items-center gap-2 px-4 py-1.5  mb-2 rounded-full bg-[#1A1612]/60 border border-[#C5A880]/30 backdrop-blur-sm">
         <Sparkles className="w-3.5 h-3.5 text-[#C5A880]" />
         <span className="text-[10px] sm:text-xs uppercase tracking-[0.2em] font-medium text-[#C5A880]">
           Преміум простір краси, догляду & релаксу в центрі Києва
