@@ -3,7 +3,7 @@ import { SiInstagram } from "react-icons/si";
 
 export const Footer = () => {
   return (
-    <footer className="bg-[#0D0D0D] text-[#F5F0EA] border-t border-[#1E1914] pt-16 pb-8">
+    <footer id="contacts" className="bg-[#0D0D0D] text-[#F5F0EA] border-t border-[#1E1914] pt-16 pb-8">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* ВЕРХНЯ ЧАСТИНА: 4 КОЛОНКИ */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 lg:gap-8 pb-12">

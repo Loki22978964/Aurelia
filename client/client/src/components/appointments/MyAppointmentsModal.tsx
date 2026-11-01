@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import axios from "axios";
 import { Clock, User, X } from "lucide-react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { cancelAppointment, getMyAppointments } from "@/api/appointments";
 import type { AppointmentResponseDto } from "@/types";
 
@@ -10,7 +11,6 @@ interface MyAppointmentsModalProps {
   onClose: () => void;
 }
 
-// The backend only allows cancelling these statuses (see ClientAppointmentsService).
 const CANCELLABLE_STATUSES = new Set(["Pending", "Confirmed"]);
 
 const STATUS_META: Record<string, { label: string; className: string }> = {
@@ -37,7 +37,6 @@ const FALLBACK_STATUS = {
   className: "bg-[#2A241F] text-[#8C7A6B] border-[#3A332C]",
 };
 
-// Appointments are stored in UTC; the salon works in Kyiv time.
 const TIME_ZONE = "Europe/Kyiv";
 
 const dateFormatter = new Intl.DateTimeFormat("uk-UA", {
@@ -62,38 +61,37 @@ const formatWhen = (startUtc: string, endUtc: string): string => {
 };
 
 export const MyAppointmentsModal = ({ isOpen, onClose }: MyAppointmentsModalProps) => {
-  const [appointments, setAppointments] = useState<AppointmentResponseDto[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [confirmingId, setConfirmingId] = useState<string | null>(null);
-  const [cancellingId, setCancellingId] = useState<string | null>(null);
+  const [cancelError, setCancelError] = useState<string | null>(null);
+  const queryClient = useQueryClient();
 
-  // Reload the list every time the modal is opened so the data is always fresh.
-  useEffect(() => {
-    if (!isOpen) return;
+  const {
+    data: appointments = [],
+    isLoading,
+    isError,
+  } = useQuery<AppointmentResponseDto[]>({
+    queryKey: ["my-appointments"],
+    queryFn: getMyAppointments,
+    enabled: isOpen,
+  });
 
-    let ignore = false;
-    setIsLoading(true);
-    setError(null);
-    setConfirmingId(null);
+  const { mutate: handleCancel, isPending: isCancelling } = useMutation({
+    mutationFn: cancelAppointment,
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["my-appointments"] });
+      await queryClient.invalidateQueries({ queryKey: ["master-slots"] });
+      setConfirmingId(null);
+      setCancelError(null);
+    },
+    onError: (err) => {
+      setCancelError(
+        axios.isAxiosError(err) && err.response?.status === 404
+          ? "Цей запис не знайдено або його вже не можна скасувати."
+          : "Не вдалося скасувати запис. Спробуйте пізніше.",
+      );
+    },
+  });
 
-    getMyAppointments()
-      .then((data) => {
-        if (!ignore) setAppointments(data);
-      })
-      .catch(() => {
-        if (!ignore) setError("Не вдалося завантажити записи. Спробуйте пізніше.");
-      })
-      .finally(() => {
-        if (!ignore) setIsLoading(false);
-      });
-
-    return () => {
-      ignore = true;
-    };
-  }, [isOpen]);
-
-  // Close on Escape and lock page scroll while the modal is open.
   useEffect(() => {
     if (!isOpen) return;
 
@@ -111,31 +109,8 @@ export const MyAppointmentsModal = ({ isOpen, onClose }: MyAppointmentsModalProp
     };
   }, [isOpen, onClose]);
 
-  const handleCancel = async (id: string) => {
-    setCancellingId(id);
-    setError(null);
-
-    try {
-      await cancelAppointment(id);
-      setAppointments((prev) =>
-        prev.map((a) => (a.id === id ? { ...a, status: "Cancelled" } : a)),
-      );
-      setConfirmingId(null);
-    } catch (err) {
-      setError(
-        axios.isAxiosError(err) && err.response?.status === 404
-          ? "Цей запис не знайдено або його вже не можна скасувати."
-          : "Не вдалося скасувати запис. Спробуйте пізніше.",
-      );
-    } finally {
-      setCancellingId(null);
-    }
-  };
-
   if (!isOpen) return null;
 
-  // Rendered through a portal: the header uses backdrop-blur, which would otherwise
-  // make `position: fixed` resolve against the header instead of the viewport.
   return createPortal(
     <div
       className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
@@ -163,9 +138,9 @@ export const MyAppointmentsModal = ({ isOpen, onClose }: MyAppointmentsModalProp
         </div>
 
         <div className="flex-1 overflow-y-auto px-6 py-4 space-y-3">
-          {error && (
+          {(isError || cancelError) && (
             <p role="alert" className="text-xs text-red-300 bg-red-500/10 border border-red-500/30 rounded-lg px-3 py-2">
-              {error}
+              {cancelError || "Не вдалося завантажити записи. Спробуйте пізніше."}
             </p>
           )}
 
@@ -173,7 +148,7 @@ export const MyAppointmentsModal = ({ isOpen, onClose }: MyAppointmentsModalProp
             <p className="py-10 text-center text-sm text-[#8C7A6B] animate-pulse">Завантаження записів…</p>
           )}
 
-          {!isLoading && !error && appointments.length === 0 && (
+          {!isLoading && !isError && appointments.length === 0 && (
             <p className="py-10 text-center text-sm text-[#8C7A6B]">
               У вас ще немає записів. Оберіть послугу в прайсі, і вона з'явиться тут.
             </p>
@@ -184,7 +159,6 @@ export const MyAppointmentsModal = ({ isOpen, onClose }: MyAppointmentsModalProp
               const meta = STATUS_META[a.status] ?? { ...FALLBACK_STATUS, label: a.status };
               const canCancel = CANCELLABLE_STATUSES.has(a.status);
               const isConfirming = confirmingId === a.id;
-              const isCancelling = cancellingId === a.id;
 
               return (
                 <article key={a.id} className="p-4 rounded-xl bg-[#0D0D0D] border border-[#2A241F]">
@@ -238,7 +212,10 @@ export const MyAppointmentsModal = ({ isOpen, onClose }: MyAppointmentsModalProp
                       ) : (
                         <button
                           type="button"
-                          onClick={() => setConfirmingId(a.id)}
+                          onClick={() => {
+                            setConfirmingId(a.id);
+                            setCancelError(null);
+                          }}
                           className="px-3 py-1.5 text-xs rounded-full border border-[#3A332C] text-[#D4C8BE] hover:border-red-400 hover:text-red-300 transition-colors"
                         >
                           Скасувати запис

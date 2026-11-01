@@ -37,7 +37,7 @@ export const Step3DateTime = ({
       selectedDate,
     ],
     queryFn: () =>
-      getMasterSlots(selectedMasterId, selectedServiceId, selectedDate),
+      getMasterSlots(selectedMasterId!, selectedServiceId!, selectedDate),
     enabled: !!selectedMasterId && !!selectedServiceId && !!selectedDate,
   });
 

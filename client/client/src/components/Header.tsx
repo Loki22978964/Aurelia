@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 import { LogIn, Calendar, Shield } from "lucide-react";
 import { useAppSelector } from "@/store/hooks";
 import { MyAppointmentsModal } from "./appointments/MyAppointmentsModal";
-import { BookingWizard } from "./BookingWizard/BookingWizard";
 
 interface HeaderProps {
   onOpenBookingModal?: () => void;
@@ -18,7 +17,6 @@ const NAV_ITEMS = [
   { name: "Прайс", href: "#services" },
   { name: "Майстри", href: "#masters" },
   { name: "Простір & Ритуали", href: "#rituals" },
-  { name: "Галерея", href: "#gallery" },
   { name: "Контакти", href: "#contacts" },
 ];
 
@@ -35,11 +33,6 @@ const GUEST_LINK: AccountLink = {
 const ACCOUNT_BUTTON_CLASS =
   "flex items-center gap-2 px-4 py-2 text-xs uppercase tracking-wider font-medium text-[#F5F0EA] bg-transparent border border-[#3A332C] hover:border-[#C5A880] hover:text-[#C5A880] rounded-full transition-all duration-300";
 
-/**
- * Returns a navigation link for guests, admins and masters.
- * Returns null for a regular authenticated client: they get a button
- * that opens the "My appointments" modal instead of a page navigation.
- */
 const getAccountLink = (
   isAuthenticated: boolean,
   role?: string | null,
@@ -55,26 +48,15 @@ export const Header = ({ onOpenBookingModal }: HeaderProps) => {
   const [isAppointmentsOpen, setIsAppointmentsOpen] = useState(false);
   const closeAppointments = useCallback(() => setIsAppointmentsOpen(false), []);
 
-  const [isBookingWizard, setBookingWizard] = useState(false);
-  const closeBookingWizard = useCallback(() => setBookingWizard(false), [])
-
-  const handleOpenBooking = () => {
-    if (onOpenBookingModal) {
-      onOpenBookingModal();
-    } else {
-      setBookingWizard(true);
-    }
-  };
-
   return (
     <>
       <header
         className="sticky top-0 z-50 transition-all duration-300
-      px-4 lg:px-8 py-5
-      bg-[#0D0D0D]/60 backdrop-blur-xl 
-      border-b border-[#C5A880]/20 
-      shadow-[0_8px_32px_0_rgba(0,0,0,0.37)] 
-      before:absolute before:inset-0 before:bg-gradient-to-r before:from-white/5 before:via-transparent before:to-white/5 before:pointer-events-none"
+        px-4 lg:px-8 py-5
+        bg-[#0D0D0D]/60 backdrop-blur-xl 
+        border-b border-[#C5A880]/20 
+        shadow-[0_8px_32px_0_rgba(0,0,0,0.37)] 
+        before:absolute before:inset-0 before:bg-gradient-to-r before:from-white/5 before:via-transparent before:to-white/5 before:pointer-events-none"
       >
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
           <Link to="/" className="flex flex-col group focus:outline-none">
@@ -121,14 +103,14 @@ export const Header = ({ onOpenBookingModal }: HeaderProps) => {
                 onClick={() => setIsAppointmentsOpen(true)}
                 className={ACCOUNT_BUTTON_CLASS}
               >
-                <LogIn className="w-3.5 h-3.5" />
+                <Calendar className="w-3.5 h-3.5" />
                 <span>Мої записи</span>
               </button>
             )}
 
             <button
               type="button"
-              onClick={handleOpenBooking}
+              onClick={onOpenBookingModal}
               className="flex items-center gap-2 px-5 py-2.5 text-xs uppercase tracking-widest font-semibold text-[#12100E] bg-gradient-to-r from-[#D4B08C] via-[#C5A880] to-[#B3936B] hover:brightness-110 active:scale-95 rounded-full shadow-[0_0_15px_rgba(197,168,128,0.25)] transition-all duration-300"
             >
               <Calendar className="w-3.5 h-3.5" />
@@ -143,13 +125,11 @@ export const Header = ({ onOpenBookingModal }: HeaderProps) => {
       </header>
 
       {!accountLink && (
-        <MyAppointmentsModal isOpen={isAppointmentsOpen} onClose={closeAppointments} />
+        <MyAppointmentsModal
+          isOpen={isAppointmentsOpen}
+          onClose={closeAppointments}
+        />
       )}
-
-      <BookingWizard 
-        isOpen={isBookingWizard} 
-        onClose={closeBookingWizard} 
-      />
-    </> 
+    </>
   );
 };

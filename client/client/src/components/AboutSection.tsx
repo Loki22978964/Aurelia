@@ -2,7 +2,7 @@ import { Glasses, ShieldCheck, Sparkles, Music } from "lucide-react";
 
 export const AboutSection = () => {
   return (
-    <section className="py-20 lg:py-28 bg-[#0D0D0D] text-[#F5F0EA] relative overflow-hidden">
+    <section id="rituals" className="py-20 lg:py-28 bg-[#0D0D0D] text-[#F5F0EA] relative overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
         {/* ЛІВА ЧАСТИНА (Текст та переваги) */}
         <div>

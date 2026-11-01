@@ -158,3 +158,18 @@ export interface Step3DateTimeProps {
   selectedDateTime?: string;
   onSelectDateTime: (dateTimeUtc: string) => void;
 }
+
+export interface Step4SummaryProps {
+  selectedServiceId?: string;
+  selectedMasterId?: string;
+  selectedDateTime?: string;
+  onSuccess: () => void;
+  onPendingChange?: (isPending: boolean) => void;
+}
+
+export interface CreateAppointmentDto {
+  serviceId: string;
+  masterId: string;
+  startTimeUtc: string;
+  comment?: string;
+}
