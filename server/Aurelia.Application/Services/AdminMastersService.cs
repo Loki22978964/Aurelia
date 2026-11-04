@@ -66,6 +66,20 @@ public class AdminMastersService : IAdminMastersService
         return true;
     }
 
+    public async Task<IReadOnlyList<MasterResponseDto>> GetAllMastersAsync(CancellationToken cancellationToken = default)
+    {
+        var masters = await _unitOfWork.Masters.GetAllWithServicesAsync(cancellationToken);
+
+        return masters.Select(m => new MasterResponseDto
+        {
+            Id = m.Id,
+            FullName = m.User.FullName,
+            Title = m.Title,
+            IsActive = m.IsActive,
+            Services = m.MasterServices.Select(ms => ms.Service.Name).ToList()
+        }).ToList();
+    }
+
     public async Task<bool> ToggleMasterStatusAsync(Guid id)
     {
         var master = await _unitOfWork.Masters.GetByIdAsync(id);

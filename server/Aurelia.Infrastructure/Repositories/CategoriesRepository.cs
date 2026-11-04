@@ -17,7 +17,11 @@ public class CategoriesRepository : Repository<ServiceCategory>, ICategoriesRepo
     public async Task<IReadOnlyList<ServiceCategory>> GetAllWithActiveServicesAsync(CancellationToken cancellationToken = default)
     {
         return await _dbSet
+            .AsNoTracking()
             .Include(c => c.Services.Where(s => s.IsActive))
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
     }
+
+    public async Task<bool> HasServicesAsync(Guid categoryId, CancellationToken cancellationToken = default) =>
+       await _context.Set<Service>().AnyAsync(s => s.CategoryId == categoryId, cancellationToken);
 }

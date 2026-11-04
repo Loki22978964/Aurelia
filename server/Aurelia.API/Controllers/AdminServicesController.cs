@@ -56,4 +56,12 @@ public class AdminServicesController : ControllerBase
 
         return Ok();
     }
+
+    [HttpGet]
+    public async Task<IReadOnlyList<AdminServiceDto>> GetAllServices(CancellationToken cancellationToken)
+    {
+        var res = await _adminServices.GetAllServicesAsync(cancellationToken);
+
+        return res;
+    }
 }

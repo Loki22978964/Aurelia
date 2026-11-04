@@ -24,7 +24,7 @@ public class AuthService : IAuthService
         _passwordHasher = passwordHasher;
         _jwtService = jwtService;
     }
-    public async Task<AuthResponse> LoginAsync(LoginRequest request)
+    public async Task<AuthResponse?> LoginAsync(LoginRequest request)
     {
         var user = await _unitOfWork.Users.GetByEmailAsync(request.Email);
 
@@ -46,7 +46,7 @@ public class AuthService : IAuthService
         return null;
     }
 
-    public async Task<AuthResponse> RegisterAsync(RegisterRequest request)
+    public async Task<AuthResponse?> RegisterAsync(RegisterRequest request)
     {
         if (await _unitOfWork.Users.IsEmailUniqueAsync(request.Email))
         {

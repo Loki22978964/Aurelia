@@ -10,4 +10,5 @@ public interface IMasterRepository : IRepository<Master>
     Task<Master?> GetByIdWithServicesAsync(Guid id, CancellationToken cancellationToken = default);
     Task<bool> ExistsByUserIdAsync(Guid userId);
     Task<Master?> GetByUserIdAsync(Guid userId);
+    Task<IReadOnlyList<Master>> GetAllWithServicesAsync(CancellationToken cancellationToken = default);
 }

@@ -8,4 +8,5 @@ public interface IAdminMastersService
     Task<bool> UpdateMasterAsync(Guid id,  UpdateMasterRequest request);
     Task<bool> ToggleMasterStatusAsync(Guid id);
     Task<bool> DeleteMasterAsync(Guid id);
+    Task<IReadOnlyList<MasterResponseDto>> GetAllMastersAsync(CancellationToken cancellationToken = default);
 }

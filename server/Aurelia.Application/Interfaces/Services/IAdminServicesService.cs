@@ -13,4 +13,5 @@ public interface IAdminServicesService
     Task<bool> UpdateServiceAsync(Guid id, UpdateServiceRequest request);
     Task<bool> ToggleServiceStatusAsync(Guid id);
     Task<bool> DeleteServiceAsync(Guid id);
+    Task<IReadOnlyList<AdminServiceDto>> GetAllServicesAsync(CancellationToken cancellationToken = default);
 }

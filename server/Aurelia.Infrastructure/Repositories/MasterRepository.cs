@@ -43,4 +43,13 @@ public class MasterRepository : Repository<Master>, IMasterRepository
 
     public Task<bool> ExistsByUserIdAsync(Guid userId) =>
         _context.Masters.AnyAsync(m => m.UserId == userId);
+
+    public async Task<IReadOnlyList<Master>> GetAllWithServicesAsync(CancellationToken cancellationToken = default)
+    {
+        return await _dbSet
+            .Include(m => m.User)
+            .Include(m => m.MasterServices)
+                .ThenInclude(ms => ms.Service)
+            .ToListAsync(cancellationToken);
+    }
 }

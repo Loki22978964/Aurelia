@@ -112,6 +112,8 @@ builder.Services.AddScoped<IPasswordHasher, PasswordHasher>();
 builder.Services.AddScoped<IJwtService, JwtService>();
 builder.Services.AddScoped<IClientAppointmentsService, ClientAppointmentsService>();
 builder.Services.AddScoped<IManagementAppointmentsService, ManagementAppointmentsService>();
+builder.Services.AddScoped<IAdminCategoriesService, AdminCategoriesService>();
+builder.Services.AddScoped<IAdminUsersService, AdminUsersService>();
 
 builder.Services.AddCors(options =>
 {

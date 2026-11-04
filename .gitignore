@@ -23,8 +23,8 @@ TestResults/
 appsettings.Development.json
 appsettings.*.local.json
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
 
 ## Node / Frontend (React, Vite, Next.js)
 node_modules/
@@ -44,7 +44,7 @@ Desktop.ini
 $RECYCLE.BIN/
 .DS_Store
 
-## Claude Code
-.claude/
-CLAUDE.md
-CLAUDE.local.md
+# ## Claude Code
+# .claude/
+# CLAUDE.md
+# CLAUDE.local.md

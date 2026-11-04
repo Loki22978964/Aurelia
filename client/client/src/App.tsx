@@ -21,6 +21,9 @@ function App() {
             <Route element={<ProtectedRoute allowedRoles={["Master"]} />}>
               <Route path="/master/cabinet" element={<MasterCabinetPage />} />
             </Route>
+            <Route element={<ProtectedRoute allowedRoles={["Admin"]} />}>
+              <Route path="/admin/cabinet" element={<AdminCabinetPage />} />
+            </Route>
           </Routes>
         </BrowserRouter>
       </QueryClientProvider>

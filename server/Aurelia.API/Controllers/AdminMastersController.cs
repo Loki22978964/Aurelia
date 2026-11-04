@@ -63,4 +63,12 @@ public class AdminMastersController : ControllerBase
 
         return NoContent();
     }
+
+    [HttpGet]
+    public async Task<IReadOnlyList<MasterResponseDto>> GetAllMasters(CancellationToken cancellationToken)
+    {
+        var res = await _adminMastersService.GetAllMastersAsync(cancellationToken);
+
+        return res;
+    }
 }

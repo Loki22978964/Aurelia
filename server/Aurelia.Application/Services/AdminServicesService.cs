@@ -49,6 +49,26 @@ public class AdminServicesService : IAdminServicesService
         return true;
     }
 
+    public async Task<IReadOnlyList<AdminServiceDto>> GetAllServicesAsync(CancellationToken cancellationToken = default)
+    {
+        var services = await _unitOfWork.Services.GetAllWithCategoryAsync(cancellationToken);
+
+        return services
+            .Select(s => new AdminServiceDto 
+            {
+                Id = s.Id,
+                Name = s.Name,
+                Description = s.Description,
+                DurationMinutes = s.DurationMinutes,
+                Price = s.Price,
+                IsActive = s.IsActive,
+                CategoryId = s.CategoryId,
+                CategoryName = s.Category.Name
+            }
+            )
+            .ToList();
+    }
+
     public async Task<bool> ToggleServiceStatusAsync(Guid id)
     {
         var service = await _unitOfWork.Services.GetByIdAsync(id);
