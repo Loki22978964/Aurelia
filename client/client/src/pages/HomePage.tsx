@@ -31,7 +31,7 @@ export const HomePage = () => {
         onClose={handleCloseBooking}
       />
       )}
-        <HeroSection />
+        <HeroSection onOpenBookingModal={() => handleOpenBooking()} />
         <ServicesSection onSelectService={(service) => handleOpenBooking(service.id)}/>
         <MastersSection />
         <AboutSection />

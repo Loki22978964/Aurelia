@@ -22,14 +22,10 @@ export const LoginForm = () => {
     setIsLoading(true);
 
     try {
-      // Викликаємо апі логіну
       const response = await authApi.login({ email, password });
       
-      // Зберігаємо токен у Redux (відповідно до твого authSlice, який приймає string токен)
       dispatch(setCredentials(response.token));
       
-      // Перенаправляємо на головну сторінку або в кабінет
-      navigate("/");
     } catch (err) {
       if (axios.isAxiosError(err) && err.response?.status === 401) {
         setError(err.response.data?.message ?? "Невірний email або пароль.");
@@ -43,7 +39,6 @@ export const LoginForm = () => {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      {/* EMAIL */}
       <div>
         <label
           htmlFor="login-email"
@@ -66,7 +61,6 @@ export const LoginForm = () => {
         </div>
       </div>
 
-      {/* ПАРОЛЬ */}
       <div>
         <label
           htmlFor="login-password"
@@ -97,14 +91,12 @@ export const LoginForm = () => {
         </div>
       </div>
 
-      {/* ВИВЕДЕННЯ ПОМИЛКИ */}
       {error && (
         <p role="alert" className="text-xs text-red-400">
           {error}
         </p>
       )}
 
-      {/* КНОПКА САБМІТУ */}
       <button
         type="submit"
         disabled={isLoading}

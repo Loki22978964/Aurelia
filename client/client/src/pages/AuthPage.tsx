@@ -1,29 +1,47 @@
+import { useEffect, useState } from "react";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { LoginForm } from "@/components/auth/LoginForm";
 import { RegisterForm } from "@/components/auth/RegisterForm";
 import { ArrowLeft, Sparkles } from "lucide-react";
-import { useState } from "react";
+import { useAppSelector } from "@/store/hooks";
 
 export const AuthPage = () => {
   const [mode, setMode] = useState<"login" | "register">("login");
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  const { isAuthenticated, role } = useAppSelector((state) => state.auth);
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      const from = (location.state as { from?: { pathname: string } })?.from?.pathname;
+
+      if (from) {
+        navigate(from, { replace: true });
+      } else if (role === "Master") {
+        navigate("/master/cabinet", { replace: true });
+      } else if (role === "Admin") {
+        navigate("/admin", { replace: true });
+      } else {
+        navigate("/", { replace: true });
+      }
+    }
+  }, [isAuthenticated, role, navigate, location]);
 
   return (
     <div className="min-h-screen bg-[#0D0D0D] text-[#F5F0EA] flex flex-col items-center justify-center p-4 relative">
-      
-      {/* КНОПКА ПОВЕРНЕННЯ */}
-      <a
-        href="/"
+      <Link
+        to="/"
         className="inline-flex items-center gap-2 text-xs uppercase tracking-widest text-[#8C7A6B] hover:text-[#C5A880] transition-colors mb-8"
       >
         <ArrowLeft className="w-4 h-4" />
         Повернутися на головну AURA BEAUTY
-      </a>
+      </Link>
 
-      {/* ЛОГОТИП / ІКОНКА СЕКЦІЇ */}
       <div className="w-12 h-12 rounded-xl bg-[#14110E] border border-[#2A241F] flex items-center justify-center text-[#C5A880] mb-4 shadow-lg">
         <Sparkles className="w-6 h-6" />
       </div>
 
-      {/* ДИНАМІЧНИЙ ЗАГОЛОВОК */}
       <div className="text-center mb-6">
         <h1 className="font-serif text-2xl sm:text-3xl text-[#F5F0EA] font-normal mb-1">
           {mode === "login" ? "Особистий кабінет" : "Створення акаунту"}
@@ -35,10 +53,7 @@ export const AuthPage = () => {
         </p>
       </div>
 
-      {/* КАРТКА ФОРМИ */}
       <div className="w-full max-w-md bg-[#14110E] border border-[#2A241F] rounded-2xl p-6 sm:p-8 shadow-2xl">
-        
-        {/* ПЕРЕМИКАЧ (TABS) */}
         <div className="grid grid-cols-2 bg-[#0D0D0D] p-1 rounded-xl border border-[#2A241F] mb-6">
           <button
             type="button"
@@ -64,10 +79,8 @@ export const AuthPage = () => {
           </button>
         </div>
 
-        {/* УМОВНИЙ РЕНДЕР ФОРМИ */}
         {mode === "login" ? <LoginForm /> : <RegisterForm />}
 
-        {/* НИЖНІЙ ТЕКСТ-ПЕРЕМИКАЧ */}
         <div className="mt-6 pt-4 border-t border-[#1E1914] text-center text-xs text-[#8C7A6B]">
           {mode === "login" ? (
             <>
@@ -93,7 +106,6 @@ export const AuthPage = () => {
             </>
           )}
         </div>
-
       </div>
     </div>
   );

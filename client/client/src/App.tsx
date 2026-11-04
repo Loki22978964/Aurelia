@@ -5,6 +5,8 @@ import { store } from "./store";
 import { HomePage } from "./pages/HomePage";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AuthPage } from "./pages/AuthPage";
+import { MasterCabinetPage } from "./pages/MasterCabinetPage";
+import { ProtectedRoute } from "./components/auth/ProtectedRoute";
 
 function App() {
   const queryClient = new QueryClient();
@@ -16,6 +18,9 @@ function App() {
           <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/auth" element={<AuthPage />} />
+            <Route element={<ProtectedRoute allowedRoles={["Master"]} />}>
+              <Route path="/master/cabinet" element={<MasterCabinetPage />} />
+            </Route>
           </Routes>
         </BrowserRouter>
       </QueryClientProvider>

@@ -1,6 +1,10 @@
 import { Calendar, Coffee, MapPin, Sparkles, Star } from "lucide-react";
 
-export const HeroSection = () => {
+interface HeroProps {
+  onOpenBookingModal?: () => void;
+}
+
+export const HeroSection = ({ onOpenBookingModal }: HeroProps) => {
   return (
     <div className="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-[120px] pb-[80px] text-center z-10 flex flex-col items-center">
       <div className="inline-flex items-center gap-2 px-4 py-1.5  mb-2 rounded-full bg-[#1A1612]/60 border border-[#C5A880]/30 backdrop-blur-sm">
@@ -31,7 +35,7 @@ export const HeroSection = () => {
       </div>
 
       <div className="flex flex-col sm:flex-row items-center justify-center gap-4 w-full sm:w-auto">
-        <button className="flex items-center justify-center px-6 py-3.5 text-xs sm:text-sm uppercase tracking-widest font-semibold text-[#12100E] bg-gradient-to-r from-[#D4B08C] via-[#C5A880] to-[#B3936B] hover:brightness-110 active:scale-95 rounded-full shadow-[0_0_20px_rgba(197,168,128,0.25)] transition-all duration-300">
+        <button onClick={onOpenBookingModal} className="flex items-center justify-center px-6 py-3.5 text-xs sm:text-sm uppercase tracking-widest font-semibold text-[#12100E] bg-gradient-to-r from-[#D4B08C] via-[#C5A880] to-[#B3936B] hover:brightness-110 active:scale-95 rounded-full shadow-[0_0_20px_rgba(197,168,128,0.25)] transition-all duration-300">
           <Calendar className="w-4 h-4 mr-2 shrink-0" />
           <span>Записатися на візит</span>
         </button>

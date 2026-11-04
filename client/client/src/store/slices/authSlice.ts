@@ -5,6 +5,7 @@ import type { UserRole } from '@/types';
 
 interface JwtPayload {
     sub: string;
+    name: string;
     email: string;
     'http://schemas.microsoft.com/ws/2008/06/identity/claims/role'?: UserRole;
     role?: UserRole;
@@ -13,6 +14,7 @@ interface JwtPayload {
 
 interface AuthState{
     token: string | null;
+    name: string | null;
     userId: string | null;
     role: UserRole | null;
     email: string | null;
@@ -23,7 +25,7 @@ const getInitialState = (): AuthState => {
     const token = localStorage.getItem('token');
 
     if(!token){
-        return { token: null, userId: null, role: null, email: null, isAuthenticated: false };
+        return { token: null, userId: null, role: null, email: null, isAuthenticated: false, name: null };
     }
 
     try{
@@ -31,7 +33,7 @@ const getInitialState = (): AuthState => {
 
         if(decoded.exp * 1000 < Date.now()){
             localStorage.removeItem('token');
-            return { token: null, userId: null, role: null, email: null, isAuthenticated: false };
+            return { token: null, userId: null, role: null, email: null, isAuthenticated: false, name: null };
         }
 
         const role = decoded['http://schemas.microsoft.com/ws/2008/06/identity/claims/role'] || decoded.role || 'Customer';
@@ -42,11 +44,12 @@ const getInitialState = (): AuthState => {
             role: role as UserRole,
             email: decoded.email,
             isAuthenticated: true,
+            name: decoded.name,
         }
     }
     catch{
         localStorage.removeItem('token');
-    return { token: null, userId: null, role: null, email: null, isAuthenticated: false };
+    return { token: null, userId: null, role: null, email: null, isAuthenticated: false, name: null };
     }
 }
 
