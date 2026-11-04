@@ -15,6 +15,7 @@ internal class AppointmentRepository : Repository<Appointment>, IAppointmentRepo
     public async Task<IReadOnlyList<Appointment>> GetActiveByMasterInRangeAsync(Guid masterId, DateTime fromUtc, DateTime toUtc)
     {
         return await _dbSet
+            .AsNoTracking()
             .Where(a => a.MasterId == masterId
                      && a.Status != AppointmentStatus.Cancelled
                      && a.DateTimeUtc < toUtc
@@ -25,6 +26,7 @@ internal class AppointmentRepository : Repository<Appointment>, IAppointmentRepo
     public async Task<IEnumerable<Appointment>> GetAllWithDetailsAsync()
     {
         return await _dbSet
+            .AsNoTracking()
             .Include(a => a.Service)
             .Include(a => a.User)
             .Include(a => a.Master)
@@ -35,6 +37,7 @@ internal class AppointmentRepository : Repository<Appointment>, IAppointmentRepo
     public async Task<IEnumerable<Appointment>> GetByMasterIdWithDetailsAsync(Guid masterId)
     {
         return await _dbSet
+            .AsNoTracking()
             .Where(a => a.MasterId == masterId)
             .Include(a => a.Service)
             .Include(a => a.User)
@@ -46,6 +49,7 @@ internal class AppointmentRepository : Repository<Appointment>, IAppointmentRepo
     public async Task<IEnumerable<Appointment>> GetByUserIdWithDetailsAsync(Guid userId)
     {
         return await _dbSet
+            .AsNoTracking()
             .Where(a => a.UserId == userId)
             .Include(a => a.Service)
             .Include(a => a.User)

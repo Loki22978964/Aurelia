@@ -12,6 +12,6 @@ public interface IAppointmentRepository : IRepository<Appointment>
     Task<bool> HasOverlappingAppointmentsAsync(Guid masterId, DateTime startTimeUtc, DateTime endTimeUtc);
     Task<IEnumerable<Appointment>> GetAllWithDetailsAsync();
     Task<IEnumerable<Appointment>> GetByMasterIdWithDetailsAsync(Guid masterId);
-    Task<IEnumerable<Appointment>> GetByUserIdWithDetailsAsync(Guid userIdId);
+    Task<IEnumerable<Appointment>> GetByUserIdWithDetailsAsync(Guid userId);
     Task<IReadOnlyList<Appointment>> GetActiveByMasterInRangeAsync(Guid masterId, DateTime fromUtc, DateTime toUtc);
 }
