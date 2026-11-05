@@ -56,14 +56,16 @@ Aurelia/
 
 ### 1. База даних
 
-Створіть `.env` у корені проєкту:
+Скопіюйте `.env.example` у `.env` у корені проєкту і заповніть значення:
 
-```env
-POSTGRES_USER=postgres
-POSTGRES_PASSWORD=your_password
-POSTGRES_DB=Aurelia_db
-POSTGRES_PORT=5432
+```bash
+cp .env.example .env
 ```
+
+- `POSTGRES_PASSWORD` — пароль до локальної БД;
+- `Jwt__SecretKey` — ключ для підпису JWT, мінімум 32 символи (`openssl rand -hex 64`).
+
+Без цих змінних API не запуститься.
 
 ```bash
 docker compose up -d

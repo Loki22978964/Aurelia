@@ -27,11 +27,16 @@ if (File
     Env.Load(envPath);
 }
 
+// CreateBuilder has already read environment variables, so reload them
+// to pick up the values that Env.Load just added (e.g. Jwt__SecretKey).
+builder.Configuration.AddEnvironmentVariables();
+
 var dbHost = Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? "localhost";
 var dbPort = Environment.GetEnvironmentVariable("POSTGRES_PORT") ?? "5432";
 var dbName = Environment.GetEnvironmentVariable("POSTGRES_DB") ?? "Aurelia_db";
 var dbUser = Environment.GetEnvironmentVariable("POSTGRES_USER") ?? "postgres";
-var dbPass = Environment.GetEnvironmentVariable("POSTGRES_PASSWORD") ?? "Password123!";
+var dbPass = Environment.GetEnvironmentVariable("POSTGRES_PASSWORD")
+    ?? throw new InvalidOperationException("POSTGRES_PASSWORD is not set. Copy .env.example to .env and fill it in.");
 
 var connectionString = $"Host={dbHost};Port={dbPort};Database={dbName};Username={dbUser};Password={dbPass};";
 
@@ -44,6 +49,9 @@ builder.Services.AddControllers()
     });
 
 builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("Jwt"));
+
+if (string.IsNullOrWhiteSpace(builder.Configuration["Jwt:SecretKey"]))
+    throw new InvalidOperationException("Jwt__SecretKey is not set. Copy .env.example to .env and fill it in.");
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>

@@ -6,6 +6,7 @@ import { HomePage } from "./pages/HomePage";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AuthPage } from "./pages/AuthPage";
 import { MasterCabinetPage } from "./pages/MasterCabinetPage";
+import { AdminCabinetPage } from "./pages/AdminCabinetPage";
 import { ProtectedRoute } from "./components/auth/ProtectedRoute";
 
 function App() {

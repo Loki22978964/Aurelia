@@ -21,7 +21,7 @@ export const AuthPage = () => {
       } else if (role === "Master") {
         navigate("/master/cabinet", { replace: true });
       } else if (role === "Admin") {
-        navigate("/admin", { replace: true });
+        navigate("/admin/cabinet", { replace: true });
       } else {
         navigate("/", { replace: true });
       }

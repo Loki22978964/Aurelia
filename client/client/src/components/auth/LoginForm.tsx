@@ -1,14 +1,12 @@
 import { Mail, Lock, Eye, EyeOff } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { useDispatch } from "react-redux";
-import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import { authApi } from "@/api/auth";
 import { setCredentials } from "@/store/slices/authSlice";
 
 export const LoginForm = () => {
   const dispatch = useDispatch();
-  const navigate = useNavigate();
 
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState("");
