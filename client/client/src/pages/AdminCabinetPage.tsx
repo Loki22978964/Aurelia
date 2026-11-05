@@ -1,5 +1,9 @@
 import { useState } from "react";
 import { ManagementLayout } from "@/components/management/ManagementLayout";
+import {
+  AdminCategoriesSection,
+} from "@/components/admin/AdminCategoriesSection";
+import { AdminServicesSection } from "@/components/admin/AdminServicesSection";
 
 type AdminTab = "categories" | "services" | "masters" | "appointments";
 
@@ -33,12 +37,17 @@ export const AdminCabinetPage = () => {
           ))}
         </nav>
 
-        {/* TODO: replace placeholders with AdminCategoriesSection, AdminServicesSection, ... */}
-        <div className="py-16 text-center bg-[#14110E] border border-[#2A241F] rounded-2xl">
-          <p className="text-sm text-[#8C7A6B]">
-            {TABS.find((t) => t.id === activeTab)?.label}: у розробці
-          </p>
-        </div>
+        {activeTab === "categories" && <AdminCategoriesSection />}
+
+        {activeTab === "services" && <AdminServicesSection />}
+
+        {(activeTab === "masters" || activeTab === "appointments") && (
+          <div className="py-16 text-center bg-[#14110E] border border-[#2A241F] rounded-2xl">
+            <p className="text-sm text-[#8C7A6B]">
+              {TABS.find((t) => t.id === activeTab)?.label}: у розробці
+            </p>
+          </div>
+        )}
       </div>
     </ManagementLayout>
   );

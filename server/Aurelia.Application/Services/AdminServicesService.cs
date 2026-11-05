@@ -18,7 +18,7 @@ public class AdminServicesService : IAdminServicesService
     {
         _unitOfWork = unitOfWork;
     }
-    public async Task<string> CreateServiceAsync(CreateServiceRequest request)
+    public async Task<Guid> CreateServiceAsync(CreateServiceRequest request)
     {
         var service = new Service
         {
@@ -34,7 +34,7 @@ public class AdminServicesService : IAdminServicesService
         await _unitOfWork.Services.AddAsync(service);
         await _unitOfWork.SaveChangesAsync();
 
-        return string.Empty;
+        return service.Id;
     }
 
     public async Task<bool> DeleteServiceAsync(Guid id)

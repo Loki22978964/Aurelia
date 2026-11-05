@@ -173,3 +173,14 @@ export interface CreateAppointmentDto {
   startTimeUtc: string;
   comment?: string;
 }
+
+export interface AdminServiceDto{
+  id: string,
+  name: string,
+  description: string | null,
+  durationMinutes: number,
+  price: number,
+  isActive: boolean,
+  categoryId: string,
+  categoryName: string,
+} 

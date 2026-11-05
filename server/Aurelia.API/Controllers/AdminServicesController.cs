@@ -22,9 +22,9 @@ public class AdminServicesController : ControllerBase
     [HttpPost]
     public async Task<IActionResult> CreateService([FromBody] CreateServiceRequest request)
     {
-        await _adminServices.CreateServiceAsync(request);
+        var id = await _adminServices.CreateServiceAsync(request);
 
-        return Ok();
+        return StatusCode(StatusCodes.Status201Created, new { id });
     }
 
     [HttpPut("{id:guid}")]
