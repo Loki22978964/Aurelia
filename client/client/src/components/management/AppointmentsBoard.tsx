@@ -177,12 +177,12 @@ export const AppointmentsBoard = ({ title, showMaster = false }: AppointmentsBoa
                   )}
                 </div>
 
-                <div className="pt-3 border-t border-[#2A241F] flex items-center justify-between gap-2">
-                  <span className="text-sm font-semibold text-[#C5A880]">
+                <div className="pt-3 border-t border-[#2A241F] flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-sm font-semibold text-[#C5A880] whitespace-nowrap">
                     {item.price} ₴
                   </span>
 
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex flex-wrap justify-end items-center gap-1.5">
                     {item.status === "Pending" && (
                       <button
                         type="button"

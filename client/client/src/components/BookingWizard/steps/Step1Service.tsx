@@ -1,55 +1,50 @@
 import { getCategoriesWithServices } from "@/api/services";
 import type { CategoryWithServicesDto, Step1ServiceProps } from "@/types";
 import { useQuery } from "@tanstack/react-query";
-import { Clock } from "lucide-react";
-import { useEffect, useState } from "react";
+import { Check, Clock } from "lucide-react";
+import { useState } from "react";
 
 export const Step1Service = ({ selectedServiceId, onSelectService }: Step1ServiceProps) => {
-  const {
-    data: categories,
-    isLoading,
-    isError,
-  } = useQuery<CategoryWithServicesDto[]>({
+  const { data: categories = [], isLoading, isError } = useQuery<CategoryWithServicesDto[]>({
     queryKey: ["categories-with-services"],
     queryFn: getCategoriesWithServices,
   });
 
-  const [selectedCategoryId, setSelectedCategoryId] = useState<
-    string | undefined
-  >(undefined);
+  // undefined = the user has not picked a tab yet
+  const [pickedCategoryId, setPickedCategoryId] = useState<string | undefined>(undefined);
 
-  useEffect(() => {
-    if (categories && categories.length > 0 && !selectedCategoryId) {
-      setSelectedCategoryId(categories[0].id);
-    }
-  }, [categories, selectedCategoryId]);
+  // Derived instead of set in an effect: the picked tab, else the tab of the selected service, else the first one
+  const activeCategoryId =
+    pickedCategoryId ??
+    categories.find((c) => c.services.some((s) => s.id === selectedServiceId))?.id ??
+    categories[0]?.id;
 
-  const currentCategory = categories?.find(
-    (cat) => cat.id === selectedCategoryId,
-  );
-  const services = currentCategory?.services || [];
+  const services = categories.find((c) => c.id === activeCategoryId)?.services ?? [];
 
   if (isLoading) {
-    return <div className="text-center py-12 text-[#8C7A6B]">Завантаження послуг...</div>;
+    return <p className="text-center py-12 text-sm text-[#8C7A6B] animate-pulse">Завантаження послуг…</p>;
   }
 
   if (isError) {
-    return <div className="text-center py-12 text-red-400">Помилка завантаження послуг</div>;
+    return <p className="text-center py-12 text-sm text-red-300">Не вдалося завантажити послуги.</p>;
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex gap-2 overflow-x-auto pb-2 border-b border-[#2A241F] scrollbar-none">
-        {categories?.map((cat) => {
-          const isSelected = cat.id === selectedCategoryId;
+    <div className="space-y-5">
+      <div role="tablist" className="flex gap-2 overflow-x-auto [scrollbar-width:thin] [scrollbar-color:#3A332C_transparent] pb-1 -mx-1 px-1">
+        {categories.map((cat) => {
+          const isActive = cat.id === activeCategoryId;
           return (
             <button
               key={cat.id}
-              onClick={() => setSelectedCategoryId(cat.id)}
-              className={`px-4 py-2 rounded-full text-sm font-medium transition-all whitespace-nowrap ${
-                isSelected
-                  ? "bg-[#C5A880] text-[#14110E]"
-                  : "bg-[#1E1914] text-[#8C7A6B] hover:text-[#F5F0EA] border border-[#2A241F]"
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              onClick={() => setPickedCategoryId(cat.id)}
+              className={`px-4 py-1.5 rounded-full text-xs font-medium whitespace-nowrap border transition-all ${
+                isActive
+                  ? "bg-[#C5A880] text-[#14110E] border-[#C5A880]"
+                  : "bg-transparent text-[#8C7A6B] border-[#2A241F] hover:text-[#F5F0EA] hover:border-[#3A332C]"
               }`}
             >
               {cat.name}
@@ -58,40 +53,47 @@ export const Step1Service = ({ selectedServiceId, onSelectService }: Step1Servic
         })}
       </div>
 
-      <div className="space-y-3 max-h-[360px] overflow-y-auto pr-1">
-        {services.length === 0 ? (
-          <div className="text-center py-8 text-[#8C7A6B]">У цій категорії поки немає послуг</div>
-        ) : (
-          services.map((serv) => {
+      {services.length === 0 ? (
+        <p className="text-center py-10 text-sm text-[#8C7A6B]">У цій категорії поки немає послуг.</p>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {services.map((serv) => {
             const isSelected = serv.id === selectedServiceId;
             return (
-              <div
+              <button
                 key={serv.id}
+                type="button"
                 onClick={() => onSelectService(serv.id)}
-                className={`w-full text-left p-4 rounded-xl border transition-all cursor-pointer flex justify-between items-center gap-4 ${
+                aria-pressed={isSelected}
+                className={`relative text-left p-4 rounded-xl border transition-all flex flex-col gap-3 ${
                   isSelected
-                    ? "border-[#C5A880] bg-[#1E1914]/80 shadow-md shadow-[#C5A880]/5"
-                    : "border-[#2A241F] bg-[#1A1612] hover:border-[#3A332C]"
+                    ? "border-[#C5A880] bg-[#C5A880]/5 shadow-lg shadow-[#C5A880]/5"
+                    : "border-[#2A241F] bg-[#1A1612] hover:border-[#3A332C] hover:bg-[#1E1914]"
                 }`}
               >
-                <div className="space-y-1">
-                  <h4 className="font-medium text-[#F5F0EA]">{serv.name}</h4>
-                  <p className="text-xs text-[#8C7A6B] line-clamp-2">{serv.description}</p>
-                  <div className="flex items-center gap-1.5 text-xs text-[#8C7A6B] pt-1">
-                    <Clock size={14} className="text-[#C5A880]" />
-                    <span>{serv.durationMinutes} хв</span>
-                  </div>
-                </div>
-                <div className="text-right shrink-0">
-                  <span className="text-base font-semibold text-[#C5A880]">
-                    {serv.price} ₴
+                {isSelected && (
+                  <span className="absolute top-3 right-3 flex h-5 w-5 items-center justify-center rounded-full bg-[#C5A880] text-[#14110E]">
+                    <Check className="w-3 h-3" strokeWidth={3} />
                   </span>
+                )}
+                <div className="space-y-1 pr-6">
+                  <h4 className="text-sm font-medium text-[#F5F0EA]">{serv.name}</h4>
+                  {serv.description && (
+                    <p className="text-xs text-[#8C7A6B] line-clamp-2 leading-relaxed">{serv.description}</p>
+                  )}
                 </div>
-              </div>
+                <div className="mt-auto flex items-center justify-between text-xs">
+                  <span className="flex items-center gap-1.5 text-[#8C7A6B]">
+                    <Clock className="w-3.5 h-3.5 text-[#C5A880]" />
+                    {serv.durationMinutes} хв
+                  </span>
+                  <span className="text-sm font-semibold text-[#C5A880]">{serv.price} ₴</span>
+                </div>
+              </button>
             );
-          })
-        )}
-      </div>
+          })}
+        </div>
+      )}
     </div>
   );
 };

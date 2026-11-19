@@ -16,7 +16,8 @@ export const ManagementLayout = ({ children, title }: ManagementLayoutProps) => 
 
   const handleLogout = () => {
     dispatch(logout());
-    navigate("/");
+    // navigate() may return a Promise in React Router 7; we do not need to wait for it
+    void navigate("/");
   };
 
   return (

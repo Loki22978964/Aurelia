@@ -6,7 +6,10 @@ import type {
   Step4SummaryProps,
 } from "@/types";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Calendar, MessageSquare, Sparkles, User } from "lucide-react";
+import { Calendar, Clock, LogIn, MessageSquare, Sparkles, User } from "lucide-react";
+import { Link } from "react-router-dom";
+import { useAppSelector } from "@/store/hooks";
+import { getApiErrorMessage } from "@/api/errors";
 import { useEffect, useState } from "react";
 import { createAppointment } from "@/api/appointments";
 
@@ -18,6 +21,7 @@ export const Step4Summary = ({
   onPendingChange,
 }: Step4SummaryProps) => {
   const [comment, setComment] = useState("");
+  const isAuthenticated = useAppSelector((state) => state.auth.isAuthenticated);
   const queryClient = useQueryClient();
 
   const { data: categories } = useQuery<CategoryWithServicesDto[]>({
@@ -37,7 +41,7 @@ export const Step4Summary = ({
 
   const selectedMaster = masters?.find((m) => m.id === selectedMasterId);
 
-  const { mutate, isPending, isError } = useMutation({
+  const { mutate, isPending, error } = useMutation({
     mutationFn: createAppointment,
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["master-slots"] });
@@ -53,7 +57,7 @@ export const Step4Summary = ({
   const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    if (isPending) return;
+    if (isPending || !isAuthenticated) return;
 
     if (!selectedServiceId || !selectedMasterId || !selectedDateTime) return;
 
@@ -82,56 +86,69 @@ export const Step4Summary = ({
     : "";
 
   return (
-    <form id="booking-form" onSubmit={handleSubmit} className="space-y-6">
-      <h3 className="text-[#F5F0EA] font-medium border-b border-[#2A241F] pb-3">
-        Підтвердження вашого запису
-      </h3>
-
-      <div className="bg-[#1A1612] border border-[#2A241F] rounded-xl p-4 space-y-3 text-sm">
-        <div className="flex justify-between items-center border-b border-[#2A241F] pb-2">
-          <div className="flex items-center gap-2">
-            <Sparkles size={16} className="text-[#C5A880]" />
-            <span>{selectedService?.name}</span>
+    <form id="booking-form" onSubmit={handleSubmit} className="space-y-5">
+      <div className="rounded-xl border border-[#2A241F] bg-[#1A1612] divide-y divide-[#2A241F] text-sm">
+        <div className="flex items-start justify-between gap-4 p-4">
+          <div className="flex items-start gap-3">
+            <Sparkles className="mt-0.5 w-4 h-4 shrink-0 text-[#C5A880]" />
+            <div>
+              <p className="font-medium">{selectedService?.name}</p>
+              {selectedService && (
+                <p className="mt-0.5 flex items-center gap-1 text-xs text-[#8C7A6B]">
+                  <Clock className="w-3 h-3" /> {selectedService.durationMinutes} хв
+                </p>
+              )}
+            </div>
           </div>
-          <span className="text-[#C5A880] font-semibold">
-            {selectedService?.price} ₴
+          <span className="shrink-0 text-base font-semibold text-[#C5A880]">{selectedService?.price} ₴</span>
+        </div>
+
+        <div className="flex items-center gap-3 p-4">
+          <User className="w-4 h-4 shrink-0 text-[#C5A880]" />
+          <span>
+            <span className="text-[#8C7A6B]">Майстер: </span>
+            {selectedMaster?.fullName}
           </span>
         </div>
 
-        <div className="flex items-center gap-2 border-b border-[#2A241F] pb-2">
-          <User size={16} className="text-[#C5A880]" />
-          <span>Майстер: {selectedMaster?.fullName}</span>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <Calendar size={16} className="text-[#C5A880]" />
-          <span className="capitalize">
-            {formattedDate} о {formattedTime}
+        <div className="flex items-center gap-3 p-4">
+          <Calendar className="w-4 h-4 shrink-0 text-[#C5A880]" />
+          <span className="first-letter:uppercase">
+            {formattedDate}, {formattedTime}
           </span>
         </div>
       </div>
 
       <div className="space-y-1.5">
-        <label
-          htmlFor="booking-comment"
-          className="flex items-center gap-2 text-xs text-[#8C7A6B]"
-        >
-          <MessageSquare size={14} className="text-[#C5A880]" />
-          Коментар (необов'язково)
+        <label htmlFor="booking-comment" className="flex items-center gap-2 text-xs text-[#8C7A6B]">
+          <MessageSquare className="w-3.5 h-3.5 text-[#C5A880]" />
+          Коментар для майстра (необов'язково)
         </label>
         <textarea
           id="booking-comment"
           value={comment}
           onChange={(e) => setComment(e.target.value)}
-          placeholder="Особливі побажання..."
-          rows={2}
-          className="w-full bg-[#1A1612] border border-[#2A241F] rounded-xl p-3 text-sm text-[#F5F0EA] focus:outline-none focus:border-[#C5A880] resize-none"
+          placeholder="Особливі побажання…"
+          rows={3}
+          className="w-full rounded-xl border border-[#2A241F] bg-[#1A1612] p-3 text-sm text-[#F5F0EA] placeholder:text-[#4A3E31] focus:border-[#C5A880] focus:outline-none resize-none"
         />
       </div>
 
-      {isError && (
-        <p role="alert" className="text-xs text-red-400 text-center">
-          Не вдалося створити запис. Спробуйте інший час.
+      {!isAuthenticated && (
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-[#C5A880]/30 bg-[#C5A880]/5 p-4 text-xs">
+          <p className="text-[#D4C8BE]">Щоб підтвердити запис, увійдіть або зареєструйтеся.</p>
+          <Link
+            to="/auth"
+            className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#C5A880] px-4 py-1.5 font-medium text-[#C5A880] hover:bg-[#C5A880]/10"
+          >
+            <LogIn className="w-3.5 h-3.5" /> Увійти
+          </Link>
+        </div>
+      )}
+
+      {error && (
+        <p role="alert" className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-300">
+          {getApiErrorMessage(error, "Не вдалося створити запис. Можливо, цей час щойно зайняли — оберіть інший.")}
         </p>
       )}
     </form>

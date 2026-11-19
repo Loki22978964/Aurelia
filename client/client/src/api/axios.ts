@@ -3,7 +3,8 @@ import { store } from '@/store';
 import { logout } from '@/store/slices/authSlice';
 
 export const api = axios.create({
-    baseURL: 'https://localhost:7131/api',
+    // Dev: '/api' goes through the Vite proxy (vite.config.ts). Set VITE_API_URL for other environments.
+    baseURL: import.meta.env.VITE_API_URL ?? '/api',
     headers: {
         'Content-Type': 'application/json',
     },

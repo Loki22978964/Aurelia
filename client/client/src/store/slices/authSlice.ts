@@ -61,7 +61,7 @@ export const authSlice = createSlice({
             const token = action.payload;
             localStorage.setItem('token', token);
 
-            let decoded = jwtDecode<JwtPayload>(token);
+            const decoded = jwtDecode<JwtPayload>(token);
             const role = decoded['http://schemas.microsoft.com/ws/2008/06/identity/claims/role'] || decoded.role || 'Customer';
 
             state.token = token;
