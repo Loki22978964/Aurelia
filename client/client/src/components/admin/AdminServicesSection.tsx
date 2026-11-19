@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2, Pencil } from "lucide-react";
 import { getApiErrorMessage } from "@/api/errors";
 import type { AdminServiceDto } from "@/types";
 import {
@@ -8,10 +8,14 @@ import {
   getAllServices,
   toggleServiceStatus,
 } from "@/api/admin/services";
+import { ServiceFormModal } from "./ServiceFormModal";
 
 export const AdminServicesSection = () => {
   const queryClient = useQueryClient();
   const [confirmingId, setConfirmingId] = useState<string | null>(null);
+  const [formService, setFormService] = useState<
+    AdminServiceDto | null | undefined
+  >(undefined);
 
   // 1. Read: the list of categories
   const {
@@ -33,6 +37,9 @@ export const AdminServicesSection = () => {
     mutationFn: deleteService,
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["admin-services"] });
+      // Masters' cards list their services by name
+      await queryClient.invalidateQueries({ queryKey: ["admin-masters"] });
+      await queryClient.invalidateQueries({ queryKey: ["masters-list"] });
       await queryClient.invalidateQueries({
         queryKey: ["categories-with-services"],
       });
@@ -61,6 +68,7 @@ export const AdminServicesSection = () => {
         <h2 className="text-sm font-medium">Послуги ({services.length})</h2>
         <button
           type="button"
+          onClick={() => setFormService(null)}
           className="inline-flex items-center gap-1.5 px-4 py-2 text-xs rounded-full bg-[#C5A880] text-[#14110E] font-semibold hover:bg-[#D4B08C] transition-colors"
         >
           <Plus className="w-3.5 h-3.5" /> Додати
@@ -154,6 +162,13 @@ export const AdminServicesSection = () => {
                 <>
                   <button
                     type="button"
+                    onClick={() => setFormService(c)}
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full border border-[#2A241F] text-[#D4C8BE] hover:border-[#C5A880]"
+                  >
+                    <Pencil className="w-3 h-3" /> Редагувати
+                  </button>
+                  <button
+                    type="button"
                     disabled={isToggling}
                     onClick={() => {
                       resetToggleError();
@@ -183,6 +198,12 @@ export const AdminServicesSection = () => {
           </article>
         ))}
       </div>
+      {formService !== undefined && (
+        <ServiceFormModal
+          service={formService ?? undefined}
+          onClose={() => setFormService(undefined)}
+        />
+      )}
     </section>
   );
 };

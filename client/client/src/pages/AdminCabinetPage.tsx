@@ -4,6 +4,8 @@ import {
   AdminCategoriesSection,
 } from "@/components/admin/AdminCategoriesSection";
 import { AdminServicesSection } from "@/components/admin/AdminServicesSection";
+import { AdminMastersSection } from "@/components/admin/AdminMastersSection";
+import { AppointmentsBoard } from "@/components/management/AppointmentsBoard";
 
 type AdminTab = "categories" | "services" | "masters" | "appointments";
 
@@ -41,13 +43,9 @@ export const AdminCabinetPage = () => {
 
         {activeTab === "services" && <AdminServicesSection />}
 
-        {(activeTab === "masters" || activeTab === "appointments") && (
-          <div className="py-16 text-center bg-[#14110E] border border-[#2A241F] rounded-2xl">
-            <p className="text-sm text-[#8C7A6B]">
-              {TABS.find((t) => t.id === activeTab)?.label}: у розробці
-            </p>
-          </div>
-        )}
+        {activeTab === "masters" && <AdminMastersSection />}
+
+        {activeTab === "appointments" && <AppointmentsBoard title="Усі записи" showMaster />}
       </div>
     </ManagementLayout>
   );

@@ -64,6 +64,13 @@ export interface MasterResponseDto {
   services: string[];
 }
 
+/** A client that can be turned into a master (GET /admin/users/master-candidates). */
+export interface UserLookupDto {
+  id: string;
+  fullName: string;
+  email: string;
+}
+
 export interface CreateAppointmentRequest {
   masterId: string;
   serviceId: string;
